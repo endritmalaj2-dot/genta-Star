@@ -1,47 +1,80 @@
-<!DOCTYPE html>
-<html>
+from textwrap import dedent
+
+html = dedent("""<!DOCTYPE html>
+<html lang="sq">
 <head>
 <meta charset="UTF-8">
-<title>Ylli Genta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ylli i Gentës ✨</title>
 <style>
-body{
-background:#000;
-color:white;
-font-family:Arial;
-text-align:center;
-padding-top:80px;
-}
-h1{
-font-size:50px;
-color:gold;
-}
-p{
-font-size:22px;
-max-width:700px;
-margin:auto;
-line-height:1.7;
-}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Segoe UI,sans-serif}
+canvas{position:fixed;inset:0}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.card{max-width:760px;padding:40px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);border-radius:24px;color:#fff;text-align:center;opacity:0;transform:translateY(30px);transition:2s}
+.card.show{opacity:1;transform:translateY(0)}
+h1{font-size:3rem;color:#ffd86b;margin:0}
+h2{font-weight:400;color:#eee}
+p{line-height:1.8;font-size:1.15rem}
+.sig{margin-top:30px;font-size:1.3rem;color:#ffd86b}
+.small{position:absolute;top:30px;width:100%;text-align:center;color:#ddd;font-size:1.2rem;animation:fade 4s infinite}
+@keyframes fade{0%,100%{opacity:.2}50%{opacity:1}}
 </style>
 </head>
-
 <body>
-
-<h1>⭐ Ylli "Genta" ⭐</h1>
-
+<canvas id="c"></canvas>
+<div class="small">Kërko yllin që është vetëm për ty...</div>
+<div class="overlay">
+<div class="card" id="card">
+<h1>⭐ Ylli i Gentës ⭐</h1>
+<h2>22 Tetor 1996</h2>
 <p>
-Ky yll i dedikohet simbolikisht bashkëshortes sime,
-<strong>Genta</strong>.
-</p>
+Më 22 Tetor 1996 lindi dikush që një ditë do ta ndriçonte jetën time
+më shumë se çdo yll në qiell.<br><br>
 
-<p>
-Ashtu si yjet ndriçojnë qiellin çdo natë,
-edhe ti ndriçon jetën time çdo ditë.
-</p>
+Nga miliona yje që ndriçojnë çdo natë,
+unë zgjodha vetëm një —
+jo sepse është më i madh,
+por sepse për mua ai mban emrin tënd.<br><br>
 
-<p>
-❤️ Me dashuri,<br>
-Endriti
+Sa herë ta shohësh këtë yll,
+kujto se në zemrën time do të jesh
+gjithmonë drita më e bukur.
 </p>
-
+<div class="sig">Me gjithë dashurinë time,<br><b>Endrit ❤️</b></div>
+</div>
+</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+function rs(){c.width=innerWidth;c.height=innerHeight}rs();onresize=rs;
+const stars=[];
+for(let i=0;i<500;i++)stars.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.8+0.3});
+const special={x:c.width*0.68,y:c.height*0.34,r:5};
+let zoom=1,t=0;
+function draw(){
+ requestAnimationFrame(draw);
+ t+=0.02;
+ x.setTransform(1,0,0,1,0,0);
+ x.fillStyle="#000";x.fillRect(0,0,c.width,c.height);
+ x.save();
+ const tx=c.width/2-special.x*zoom,ty=c.height/2-special.y*zoom;
+ x.translate(tx,ty);x.scale(zoom,zoom);
+ x.fillStyle="white";
+ stars.forEach(s=>{x.globalAlpha=.7;x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill();});
+ const glow=18+Math.sin(t)*8;
+ x.shadowBlur=glow;x.shadowColor="#ffe98a";
+ x.fillStyle="#fff5b8";
+ x.beginPath();x.arc(special.x,special.y,special.r+Math.sin(t)*.8,0,7);x.fill();
+ x.restore();
+ if(zoom<4){zoom+=0.003}else document.getElementById("card").classList.add("show");
+}
+draw();
+</script>
 </body>
 </html>
+""")
+
+path="/mnt/data/index.html"
+with open(path,"w",encoding="utf-8") as f:
+    f.write(html)
+
+print(path)
